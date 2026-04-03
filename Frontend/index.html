@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GyanGen | Antigravity Learning</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="light-mode">
+
+    <div class="theme-toggle" id="themeToggle">
+        <i data-lucide="moon" id="themeIcon"></i>
+    </div>
+
+    <div class="floating-icons" id="bgIcons"></div>
+
+    <div class="container">
+        <section id="landingPage" class="active">
+            <div class="glass-card central-hero">
+                <h1>Gyan<span>Gen</span></h1>
+                <p>Experience the future of education with GyanGen.</p>
+                <button class="btn-primary" id="getStartedBtn">Get Started</button>
+            </div>
+        </section>
+
+        <section id="roleSelection">
+            <h2 class="section-title">Who are you?</h2>
+            <div class="role-cards">
+                <div class="glass-card role-card" onclick="selectRole('student')">
+                    <div class="icon-circle"><i data-lucide="graduation-cap"></i></div>
+                    <h3>I am a Student</h3>
+                    <p>Track your assignments and join live classes.</p>
+                </div>
+                <div class="glass-card role-card" onclick="selectRole('teacher')">
+                    <div class="icon-circle"><i data-lucide="presentation"></i></div>
+                    <h3>I am a Teacher</h3>
+                    <p>Manage your students and create new curriculum.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="authSection">
+            <div class="glass-card auth-card">
+                <div id="loginForm">
+                    <h2 id="authTitle">Login</h2>
+                    <form onsubmit="handleAuth(event)">
+                        <div class="input-group">
+                            <i data-lucide="mail"></i>
+                            <input type="email" placeholder="Email Address" required>
+                        </div>
+                        <div class="input-group">
+                            <i data-lucide="lock"></i>
+                            <input type="password" placeholder="Password" required>
+                        </div>
+                        <button type="submit" class="btn-primary full-width">Login</button>
+                    </form>
+                    <p class="toggle-text">Need an account? <a href="#" onclick="toggleAuthMode('register')">Register</a></p>
+                </div>
+
+                <div id="registerForm" class="hidden">
+                    <h2>Create Account</h2>
+                    <form onsubmit="handleAuth(event)">
+                        <div class="input-group"><i data-lucide="user"></i><input type="text" placeholder="Full Name" id="regName" required></div>
+                        <div class="input-group"><i data-lucide="mail"></i><input type="email" placeholder="Email Address" id="regEmail" required></div>
+                        <div class="input-group"><i data-lucide="lock"></i><input type="password" placeholder="Password" id="regPass" required></div>
+                        <div class="input-group"><i data-lucide="shield-check"></i><input type="password" placeholder="Confirm Password" id="regConfirm" required></div>
+                        <button type="submit" class="btn-primary full-width">Sign Up</button>
+                    </form>
+                    <p class="toggle-text">Already have an account? <a href="#" onclick="toggleAuthMode('login')">Login</a></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboardSection">
+            <div class="dashboard-layout">
+                <aside class="sidebar glass-card">
+                    <div class="sidebar-logo">Gyan<span>Gen</span></div>
+                    <nav>
+                        <div class="nav-item active"><i data-lucide="layout-dashboard"></i> Dashboard</div>
+                        <div class="nav-item"><i data-lucide="book-open"></i> Courses</div>
+                        <div class="nav-item logout" onclick="location.reload()"><i data-lucide="log-out"></i> Logout</div>
+                    </nav>
+                </aside>
+                <main class="main-content">
+                    <header class="glass-card">
+                        <h2 id="welcomeMsg">Welcome</h2>
+                        <div class="user-pill"><span id="userNameDisplay">User</span><div class="avatar"></div></div>
+                    </header>
+                    <div class="content-grid">
+                        <div class="glass-card stat-box"><h3>85%</h3><p>Attendance</p></div>
+                        <div class="glass-card stat-box"><h3>12</h3><p>Active Courses</p></div>
+                        <div class="glass-card stat-box"><h3>4</h3><p>Pending Tasks</p></div>
+                    </div>
+                </main>
+            </div>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
