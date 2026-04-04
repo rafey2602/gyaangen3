@@ -53,12 +53,21 @@ a:hover { text-decoration: underline; }
 .floating-icons { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .icon-float {
     position: absolute;
+<<<<<<< HEAD
     color: #1B2A6B;
     opacity: 0.18;
     filter: blur(0.5px);
     transition: opacity 0.5s, transform 0.6s;
 }
 .dark-mode .icon-float { opacity: 0.10; color: #2A3F8F; }
+=======
+    color: var(--primary);
+    opacity: 0.12;
+    filter: blur(0.5px);
+    transition: opacity 0.5s;
+}
+.dark-mode .icon-float { opacity: 0.07; color: var(--primary-light); }
+>>>>>>> a6e11cfdf1017307ae5a9347b64afdbb41d8714e
 
 @keyframes antigravity {
     0%   { transform: translateY(0) translateX(0) rotate(0deg); }
@@ -843,6 +852,7 @@ a:hover { text-decoration: underline; }
     .central-hero h1 { font-size: 2.2rem; }
     .confused-fab span { display: none; }
     .confused-fab { padding: 16px; border-radius: 50%; }
+<<<<<<< HEAD
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1165,3 +1175,6 @@ a:hover { text-decoration: underline; }
 }
 .nav-class-item:hover { background: rgba(108,99,255,0.08); color: var(--text-main); }
 .nav-class-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+=======
+}
+>>>>>>> a6e11cfdf1017307ae5a9347b64afdbb41d8714e
