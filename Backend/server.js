@@ -17,6 +17,7 @@ app.use(express.static(path.join(__dirname, '..', 'Frontend')));
 
 // ── Routes ────────────────────────────────────────────────────────────────
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/ai', require('./routes/ai'));
 
 // Health check
 app.get('/api/health', (_, res) => res.json({ status: 'ok', ts: new Date().toISOString() }));

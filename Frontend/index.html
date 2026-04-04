@@ -1,64 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GyanGen | Antigravity Learning</title>
+    <title>GyanGen | AI-Powered Classroom Intelligence</title>
+    <meta name="description" content="Quality Education via AI — Smart classroom analytics for students and teachers">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 </head>
-
 <body class="light-mode">
 
-    <!-- Back Button (top-left, hidden on landing) -->
-    <button class="back-btn" id="backBtn" style="display:none" onclick="goBack()">
-        <i data-lucide="arrow-left"></i> Back
-    </button>
-
-    <!-- Theme Toggle -->
-    <div class="theme-toggle" id="themeToggle">
-        <i data-lucide="moon" id="themeIcon"></i>
-    </div>
-
+    <div class="theme-toggle" id="themeToggle"><i data-lucide="moon" id="themeIcon"></i></div>
+    <button class="back-btn" id="backBtn" style="display:none" onclick="goBack()"><i data-lucide="arrow-left"></i> Back</button>
     <div class="floating-icons" id="bgIcons"></div>
 
-    <div class="container">
+    <!-- GLOBAL LOADING OVERLAY -->
+    <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
 
-        <!-- LANDING -->
+    <!-- ═══════════════ AUTH FLOW ═══════════════ -->
+    <div class="auth-flow" id="authFlow">
         <section id="landingPage" class="active">
             <div class="glass-card central-hero">
+                <div class="hero-badge">AI-Powered</div>
                 <h1>Gyan<span>Gen</span></h1>
-                <p>Experience the future of education with GyanGen.</p>
-                <button class="btn-primary" id="getStartedBtn">Get Started</button>
+                <p class="tagline">Quality Education via AI</p>
+                <p class="hero-sub">Smart classroom intelligence that detects confusion, generates insights, and empowers every learner.</p>
+                <button class="btn-primary pulse-glow" id="getStartedBtn"><i data-lucide="rocket"></i> Get Started</button>
             </div>
         </section>
 
-        <!-- ROLE SELECTION -->
         <section id="roleSelection">
-            <h2 class="section-title">Who are you?</h2>
+            <h2 class="section-title">Choose Your Role</h2>
+            <p class="section-sub">Select how you'd like to use GyanGen</p>
             <div class="role-cards">
                 <div class="glass-card role-card" onclick="selectRole('student')">
-                    <div class="icon-circle"><i data-lucide="graduation-cap"></i></div>
+                    <div class="role-icon-wrap"><div class="icon-circle student-icon"><i data-lucide="graduation-cap"></i></div></div>
                     <h3>I am a Student</h3>
-                    <p>Track your assignments and join live classes.</p>
                 </div>
                 <div class="glass-card role-card" onclick="selectRole('teacher')">
-                    <div class="icon-circle"><i data-lucide="presentation"></i></div>
+                    <div class="role-icon-wrap"><div class="icon-circle teacher-icon"><i data-lucide="presentation"></i></div></div>
                     <h3>I am a Teacher</h3>
-                    <p>Manage your students and create new curriculum.</p>
                 </div>
             </div>
         </section>
 
-        <!-- AUTH -->
         <section id="authSection">
             <div class="glass-card auth-card">
-
-                <!-- LOGIN FORM -->
                 <div id="loginForm">
-                    <h2 id="authTitle">Login</h2>
+                    <div class="auth-header">
+                        <div class="auth-icon-circle"><i data-lucide="log-in"></i></div>
+                        <h2 id="authTitle">Login</h2>
+                    </div>
                     <div class="auth-error" id="loginError"></div>
                     <form onsubmit="handleLogin(event)">
                         <div class="input-group left-icon-group">
@@ -68,19 +64,17 @@
                         <div class="input-group pass-group">
                             <i class="icon-left" data-lucide="lock"></i>
                             <input type="password" id="loginPass" placeholder="Password" required>
-                            <button type="button" class="eye-btn" onclick="togglePass('loginPass', this)" tabindex="-1">
-                                <i data-lucide="eye"></i>
-                            </button>
+                            <button type="button" class="eye-btn" onclick="togglePass('loginPass', this)" tabindex="-1"><i data-lucide="eye"></i></button>
                         </div>
-                        <button type="submit" class="btn-primary full-width">Login</button>
+                        <button type="submit" class="btn-primary full-width" id="loginBtn">Login</button>
                     </form>
-                    <p class="toggle-text">Need an account? <a href="#" onclick="toggleAuthMode('register')">Register
-                            Now</a></p>
+                    <p class="toggle-text">Need an account? <a href="#" onclick="toggleAuthMode('register')">Register Now</a></p>
                 </div>
-
-                <!-- REGISTER FORM -->
                 <div id="registerForm" class="hidden">
-                    <h2>Create Account</h2>
+                    <div class="auth-header">
+                        <div class="auth-icon-circle"><i data-lucide="user-plus"></i></div>
+                        <h2>Create Account</h2>
+                    </div>
                     <div class="auth-error" id="registerError"></div>
                     <form onsubmit="handleRegister(event)">
                         <div class="input-group left-icon-group">
@@ -93,67 +87,322 @@
                         </div>
                         <div class="input-group pass-group">
                             <i class="icon-left" data-lucide="lock"></i>
-                            <input type="password" id="regPass" placeholder="Password" required>
-                            <button type="button" class="eye-btn" onclick="togglePass('regPass', this)" tabindex="-1">
-                                <i data-lucide="eye"></i>
-                            </button>
+                            <input type="password" id="regPass" placeholder="Password (min 6 chars)" required>
+                            <button type="button" class="eye-btn" onclick="togglePass('regPass', this)" tabindex="-1"><i data-lucide="eye"></i></button>
                         </div>
                         <div class="input-group pass-group">
-                            <i class="icon-left" data-lucide="lock"></i>
+                            <i class="icon-left" data-lucide="shield-check"></i>
                             <input type="password" id="regConfirm" placeholder="Confirm Password" required>
-                            <button type="button" class="eye-btn" onclick="togglePass('regConfirm', this)"
-                                tabindex="-1">
-                                <i data-lucide="eye"></i>
-                            </button>
+                            <button type="button" class="eye-btn" onclick="togglePass('regConfirm', this)" tabindex="-1"><i data-lucide="eye"></i></button>
                         </div>
-                        <button type="submit" class="btn-primary full-width">Sign Up</button>
+                        <button type="submit" class="btn-primary full-width" id="regBtn">Create Account</button>
                     </form>
-                    <p class="toggle-text">Already have an account? <a href="#"
-                            onclick="toggleAuthMode('login')">Login</a></p>
+                    <p class="toggle-text">Already have an account? <a href="#" onclick="toggleAuthMode('login')">Login</a></p>
                 </div>
-
             </div>
         </section>
+    </div>
 
-        <!-- DASHBOARD -->
-        <section id="dashboardSection">
-            <div class="dashboard-layout">
-                <aside class="sidebar glass-card">
-                    <div class="sidebar-logo">Gyan<span>Gen</span></div>
-                    <nav>
-                        <div class="nav-item active"><i data-lucide="layout-dashboard"></i> Dashboard</div>
-                        <div class="nav-item"><i data-lucide="book-open"></i> Courses</div>
-                        <div class="nav-item logout" onclick="handleLogout()"><i data-lucide="log-out"></i> Logout</div>
-                    </nav>
-                </aside>
-                <main class="main-content">
-                    <header class="glass-card">
-                        <h2 id="welcomeMsg">Welcome</h2>
-                        <div class="user-pill">
-                            <span id="userNameDisplay">User</span>
-                            <div class="avatar" id="userAvatar"></div>
+    <!-- ═══════════════ STUDENT DASHBOARD ═══════════════ -->
+    <div id="studentDashboard" class="dashboard-wrapper" style="display:none">
+        <aside class="sidebar glass-card">
+            <div class="sidebar-logo">Gyan<span>Gen</span></div>
+            <div class="sidebar-role-badge">Student</div>
+            <nav>
+                <div class="nav-item active" data-view="stuHome" onclick="switchStudentView('stuHome', this)"><i data-lucide="layout-dashboard"></i> Home</div>
+                <div class="nav-item" data-view="stuQuizList" onclick="switchStudentView('stuQuizList', this)"><i data-lucide="file-question"></i> Quizzes</div>
+                <div class="nav-item" data-view="stuNotebook" onclick="switchStudentView('stuNotebook', this)"><i data-lucide="notebook-pen"></i> Notebook</div>
+                <div class="nav-item" data-view="stuDoubts" onclick="switchStudentView('stuDoubts', this)"><i data-lucide="message-circle-question"></i> Doubts</div>
+                <div class="nav-section-label">Your Classes</div>
+                <div class="classes-sub-list" id="sidebarClassList"></div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="nav-item logout" onclick="handleLogout()"><i data-lucide="log-out"></i> Logout</div>
+            </div>
+        </aside>
+        <main class="dash-main">
+            <header class="dash-header glass-card">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()"><i data-lucide="menu"></i></button>
+                    <h2 id="stuWelcome">Welcome back 👋</h2>
+                </div>
+                <div class="header-right">
+                    <button class="btn-secondary btn-sm" onclick="openModal('joinClassModal')"><i data-lucide="plus-circle"></i> Join Class</button>
+                    <div class="user-pill">
+                        <span id="stuUserName">Student</span>
+                        <div class="avatar" id="stuAvatar">S</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Student Home -->
+            <div class="view active" id="stuHome">
+                <div class="stats-row">
+                    <div class="stat-card glass-card" style="--accent:#6C63FF" onclick="toggleStatChart('classes')"><div class="stat-icon"><i data-lucide="book-open"></i></div><div class="stat-info"><h3 id="statClasses">0</h3><p>Active Classes</p></div></div>
+                    <div class="stat-card glass-card" style="--accent:#FF6B00" onclick="toggleStatChart('streak')"><div class="stat-icon streak-fire"><i data-lucide="flame"></i></div><div class="stat-info"><h3 id="statStreak">0</h3><p>Day Streak 🔥</p></div></div>
+                    <div class="stat-card glass-card" style="--accent:#FFB300" onclick="toggleStatChart('quizzes')"><div class="stat-icon"><i data-lucide="target"></i></div><div class="stat-info"><h3 id="statQuizzes">0</h3><p>Quizzes Taken</p></div></div>
+                    <div class="stat-card glass-card" style="--accent:#FF5252" onclick="toggleStatChart('confusion')"><div class="stat-icon"><i data-lucide="brain"></i></div><div class="stat-info"><h3 id="statConfusion">—</h3><p>Confusion Avg</p></div></div>
+                </div>
+                <div id="statChartPanel"></div>
+                <div class="insight-banner glass-card" id="stuInsightBanner">
+                    <div class="insight-icon"><i data-lucide="sparkles"></i></div>
+                    <div class="insight-text"><strong>AI Insight:</strong> <span id="stuInsightText">Join a class to start tracking your learning progress!</span></div>
+                </div>
+                <h3 class="section-label">Your Classes</h3>
+                <div class="class-list" id="stuClassList"><div class="empty-state glass-card"><i data-lucide="book-open"></i><p>No classes yet. Click <strong>Join Class</strong> to get started!</p></div></div>
+            </div>
+
+            <!-- Student Class Detail -->
+            <div class="view" id="stuClassDetail">
+                <button class="view-back-btn" onclick="switchStudentView('stuHome')"><i data-lucide="arrow-left"></i> Back to Classes</button>
+                <div class="class-detail-header"><h2 id="classDetailTitle">Class</h2><p id="classDetailTeacher">Teacher</p></div>
+                <div class="tab-bar">
+                    <button class="tab active" onclick="switchClassTab('overview', this)">Overview</button>
+                    <button class="tab" onclick="switchClassTab('quiz', this)">Quiz</button>
+                    <button class="tab" onclick="switchClassTab('notebook', this)">Notebook</button>
+                </div>
+                <div class="tab-content active" id="tabOverview">
+                    <div class="overview-grid">
+                        <div class="glass-card gauge-card"><h4>Your Confusion Score</h4><div class="gauge-wrap"><svg class="gauge-svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="gauge-bg"/><circle cx="60" cy="60" r="52" class="gauge-fill" id="gaugeCircle"/></svg><div class="gauge-center"><span class="gauge-value" id="gaugeValue">—</span><span class="gauge-label" id="gaugeLabel">N/A</span></div></div></div>
+                        <div class="glass-card heatmap-card"><h4>Topic Confusion Heatmap</h4><div class="heatmap-grid" id="stuHeatmap"></div></div>
+                        <div class="glass-card suggestions-card"><h4><i data-lucide="lightbulb"></i> Smart Suggestions</h4><div class="suggestion-list" id="suggestionList"></div></div>
+                    </div>
+                </div>
+                <div class="tab-content" id="tabQuiz"><div class="quiz-list" id="classQuizList"></div></div>
+                <div class="tab-content" id="tabNotebook">
+                    <div class="notebook-area">
+                        <div class="glass-card ocr-upload-card">
+                            <div class="ocr-dropzone" onclick="document.getElementById('ocrFileInput').click()"><i data-lucide="camera"></i><p>Click to upload or drag an image</p><span>Supports JPG, PNG — we'll extract text via AI OCR</span></div>
+                            <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOCRUpload(event)">
                         </div>
-                    </header>
-                    <div class="content-grid">
-                        <div class="glass-card stat-box">
-                            <h3>85%</h3>
-                            <p>Attendance</p>
-                        </div>
-                        <div class="glass-card stat-box">
-                            <h3>12</h3>
-                            <p>Active Courses</p>
-                        </div>
-                        <div class="glass-card stat-box">
-                            <h3>4</h3>
-                            <p>Pending Tasks</p>
+                        <div class="glass-card ocr-result-card" id="ocrResultCard" style="display:none">
+                            <h4><i data-lucide="scan-text"></i> Extracted Text</h4>
+                            <div class="ocr-text-output" id="ocrTextOutput"></div>
                         </div>
                     </div>
-                </main>
+                </div>
             </div>
-        </section>
 
+            <!-- Quiz Views -->
+            <div class="view" id="stuQuizList"><h3 class="section-label">Available Quizzes</h3><div class="quiz-all-list" id="allQuizList"></div></div>
+            <div class="view" id="stuQuizActive">
+                <div class="quiz-active-container glass-card">
+                    <div class="quiz-header-bar"><h3 id="quizActiveTitle">Quiz</h3><div class="quiz-timer" id="quizTimer"><i data-lucide="clock"></i><span id="quizTimerText">05:00</span></div></div>
+                    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+                    <div class="quiz-question-area" id="quizQuestionArea"></div>
+                    <div class="quiz-nav-btns">
+                        <button class="btn-secondary" id="quizPrevBtn" onclick="quizPrev()">← Previous</button>
+                        <span class="quiz-counter" id="quizCounter">1 / 5</span>
+                        <button class="btn-primary" id="quizNextBtn" onclick="quizNext()">Next →</button>
+                    </div>
+                </div>
+            </div>
+            <div class="view" id="stuQuizResult">
+                <div class="quiz-result-container glass-card">
+                    <div class="result-header"><div class="result-icon" id="resultIcon">🎉</div><h2 id="resultTitle">Quiz Complete!</h2><p id="resultSubtitle">Here's how you did</p></div>
+                    <div class="result-score-ring"><svg viewBox="0 0 120 120" class="result-svg"><circle cx="60" cy="60" r="52" class="gauge-bg"/><circle cx="60" cy="60" r="52" class="result-fill" id="resultCircle"/></svg><div class="result-center"><span class="result-pct" id="resultPct">0%</span></div></div>
+                    <div class="result-stats-row">
+                        <div class="result-stat correct"><i data-lucide="check-circle"></i><span id="resultCorrect">0</span> Correct</div>
+                        <div class="result-stat wrong"><i data-lucide="x-circle"></i><span id="resultWrong">0</span> Wrong</div>
+                        <div class="result-stat time"><i data-lucide="clock"></i><span id="resultTime">0:00</span></div>
+                    </div>
+                    <div class="result-feedback glass-card" id="resultFeedback"></div>
+                    <div class="result-breakdown" id="resultBreakdown"></div>
+                    <button class="btn-primary" onclick="switchStudentView('stuHome')">Back to Home</button>
+                </div>
+            </div>
+
+            <!-- Notebook & Doubts -->
+            <div class="view" id="stuNotebook">
+                <h3 class="section-label">AI Notebook Scanner</h3>
+                <p class="section-desc">Upload your handwritten notes and let AI extract the text using real OCR.</p>
+                <div class="notebook-area">
+                    <div class="glass-card ocr-upload-card">
+                        <div class="ocr-dropzone" onclick="document.getElementById('ocrFileInput2').click()"><i data-lucide="scan"></i><p>Upload Notebook Page</p><span>Supports JPG, PNG</span></div>
+                        <input type="file" id="ocrFileInput2" accept="image/*" style="display:none" onchange="handleOCRUpload(event)">
+                    </div>
+                    <div class="glass-card ocr-result-card" id="ocrResultCard2" style="display:none">
+                        <h4><i data-lucide="scan-text"></i> Extracted Text</h4>
+                        <div class="ocr-text-output" id="ocrTextOutput2"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="view" id="stuDoubts">
+                <h3 class="section-label">Your Doubts & Questions</h3>
+                <p class="section-desc">Ask your teacher any question or see your confusion areas</p>
+                <div class="doubt-submit-card glass-card">
+                    <h4><i data-lucide="message-square-plus"></i> Submit a Doubt</h4>
+                    <div class="doubt-input-row">
+                        <input type="text" id="doubtInput" placeholder="Type your question here...">
+                        <select id="doubtClassSelect"><option value="">Select Class</option></select>
+                    </div>
+                    <button class="doubt-submit-btn" onclick="submitDoubt()"><i data-lucide="send"></i> Submit</button>
+                </div>
+                <h4 class="section-label" style="margin-top:24px">Your Submitted Doubts</h4>
+                <div class="doubts-list" id="submittedDoubtsList"></div>
+                <h4 class="section-label" style="margin-top:24px">Confusion Areas (from Quizzes)</h4>
+                <div class="doubts-list" id="doubtsList"></div>
+            </div>
+        </main>
+        <button class="confused-fab" id="confusedFab" onclick="sendConfusedSignal()"><i data-lucide="alert-circle"></i><span>I'm Confused</span></button>
     </div>
+
+    <!-- ═══════════════ TEACHER DASHBOARD ═══════════════ -->
+    <div id="teacherDashboard" class="dashboard-wrapper" style="display:none">
+        <aside class="sidebar glass-card">
+            <div class="sidebar-logo">Gyan<span>Gen</span></div>
+            <div class="sidebar-role-badge teacher-badge">Teacher</div>
+            <nav>
+                <div class="nav-item active" data-view="tchHome" onclick="switchTeacherView('tchHome', this)"><i data-lucide="layout-dashboard"></i> Dashboard</div>
+                <div class="nav-item" data-view="tchClasses" onclick="switchTeacherView('tchClasses', this)"><i data-lucide="school"></i> Classes</div>
+                <div class="nav-item" data-view="tchReports" onclick="switchTeacherView('tchReports', this)"><i data-lucide="file-bar-chart"></i> Reports</div>
+                <div class="nav-item" data-view="tchDoubts" onclick="switchTeacherView('tchDoubts', this)"><i data-lucide="message-circle-question"></i> Doubts</div>
+            </nav>
+            <div class="sidebar-footer"><div class="nav-item logout" onclick="handleLogout()"><i data-lucide="log-out"></i> Logout</div></div>
+        </aside>
+        <main class="dash-main">
+            <header class="dash-header glass-card">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()"><i data-lucide="menu"></i></button>
+                    <h2 id="tchWelcome">Teacher Dashboard 👋</h2>
+                </div>
+                <div class="header-right">
+                    <div class="live-pulse" id="liveConfusionPulse"><span class="pulse-dot"></span><span id="liveConfusionCount">0</span> signals</div>
+                    <div class="user-pill"><span id="tchUserName">Teacher</span><div class="avatar teacher-avatar" id="tchAvatar">T</div></div>
+                </div>
+            </header>
+
+            <!-- Teacher Home -->
+            <div class="view active" id="tchHome">
+                <div class="stats-row">
+                    <div class="stat-card glass-card" style="--accent:#6C63FF"><div class="stat-icon"><i data-lucide="users"></i></div><div class="stat-info"><h3 id="tchTotalStudents">0</h3><p>Total Students</p></div></div>
+                    <div class="stat-card glass-card" style="--accent:#FF5252"><div class="stat-icon"><i data-lucide="alert-triangle"></i></div><div class="stat-info"><h3 id="tchConfusedPct">0%</h3><p>Confused Overall</p></div></div>
+                    <div class="stat-card glass-card" style="--accent:#00C853"><div class="stat-icon"><i data-lucide="trending-up"></i></div><div class="stat-info"><h3 id="tchTotalClasses">0</h3><p>Your Classes</p></div></div>
+                    <div class="stat-card glass-card" style="--accent:#FFB300"><div class="stat-icon"><i data-lucide="zap"></i></div><div class="stat-info"><h3 id="tchTotalQuizzes">0</h3><p>Quizzes Created</p></div></div>
+                </div>
+                <div class="teacher-grid">
+                    <div class="glass-card chart-card"><h4>Class Confusion Distribution</h4><div class="pie-chart-wrap"><div class="pie-chart" id="tchPieChart"></div><div class="pie-legend" id="tchPieLegend"></div></div></div>
+                    <div class="glass-card intervention-card"><h4><i data-lucide="siren"></i> Recent Confusion Signals</h4><div class="intervention-list" id="interventionList"></div></div>
+                </div>
+                <div class="glass-card activity-card"><h4><i data-lucide="activity"></i> Recent Activity Feed</h4><div class="activity-feed" id="activityFeed"></div></div>
+            </div>
+
+            <!-- Teacher Classes -->
+            <div class="view" id="tchClasses">
+                <div class="section-header-row"><h3 class="section-label">Your Classes</h3><button class="btn-primary btn-sm" onclick="openModal('createClassModal')"><i data-lucide="plus"></i> Create Class</button></div>
+                <div class="class-list" id="tchClassList"></div>
+            </div>
+
+            <!-- Teacher Class Detail -->
+            <div class="view" id="tchClassDetail">
+                <button class="view-back-btn" onclick="switchTeacherView('tchClasses')"><i data-lucide="arrow-left"></i> Back to Classes</button>
+                <div class="class-detail-header">
+                    <h2 id="tchClassTitle">Class</h2>
+                    <p id="tchClassInfo">Info</p>
+                    <div class="class-detail-actions">
+                        <button class="btn-secondary btn-sm" onclick="openCreateQuizModal()"><i data-lucide="plus"></i> Create Quiz</button>
+                        <span class="join-code-badge" id="tchJoinCode">Code: ------</span>
+                    </div>
+                </div>
+                <div class="glass-card heatmap-matrix-card">
+                    <h4><i data-lucide="grid-3x3"></i> Student × Topic Confusion Matrix</h4>
+                    <div class="heatmap-matrix-wrap"><table class="heatmap-matrix" id="tchHeatmapMatrix"></table></div>
+                    <div class="heatmap-legend">
+                        <span class="hl-item"><span class="hl-box" style="background:#00C853"></span> Understood</span>
+                        <span class="hl-item"><span class="hl-box" style="background:#FFB300"></span> Partial</span>
+                        <span class="hl-item"><span class="hl-box" style="background:#FF5252"></span> Confused</span>
+                    </div>
+                </div>
+                <div class="glass-card student-detail-card"><h4><i data-lucide="users"></i> Student Breakdown</h4><div class="student-breakdown-list" id="tchStudentBreakdown"></div></div>
+                <div class="ai-summary-card glass-card" id="aiSummaryCard"><h4><i data-lucide="sparkles"></i> AI Summary <span class="ai-badge">Gemini</span></h4><div class="ai-insight-list" id="aiInsightList"><p style="color:var(--text-secondary)">Generating insights...</p></div><div class="ai-actions" id="aiActions"></div></div>
+            </div>
+
+            <!-- Teacher Reports -->
+            <div class="view" id="tchReports">
+                <h3 class="section-label">Reports & Analytics</h3>
+                <div class="reports-grid">
+                    <div class="glass-card report-card" onclick="generateReport('confusion')"><div class="report-icon" style="--accent:#FF5252"><i data-lucide="flame"></i></div><h4>Confusion Report</h4><p>Topic-wise confusion analysis across students</p><button class="btn-secondary"><i data-lucide="download"></i> Generate</button></div>
+                    <div class="glass-card report-card" onclick="generateReport('progress')"><div class="report-icon" style="--accent:#00C853"><i data-lucide="trending-up"></i></div><h4>Progress Report</h4><p>Quiz performance trends over time</p><button class="btn-secondary"><i data-lucide="download"></i> Generate</button></div>
+                    <div class="glass-card report-card" onclick="generateReport('quiz')"><div class="report-icon" style="--accent:#6C63FF"><i data-lucide="file-question"></i></div><h4>Quiz Analytics</h4><p>Question difficulty and common mistakes</p><button class="btn-secondary"><i data-lucide="download"></i> Generate</button></div>
+                </div>
+                <div class="glass-card report-preview" id="reportPreview" style="display:none">
+                    <div class="report-preview-header"><h4 id="reportPreviewTitle">Report</h4><button class="btn-close" onclick="document.getElementById('reportPreview').style.display='none'">✕</button></div>
+                    <div class="report-preview-body" id="reportPreviewBody"></div>
+                </div>
+            </div>
+
+            <!-- Teacher Doubts -->
+            <div class="view" id="tchDoubts">
+                <h3 class="section-label">Student Doubts</h3>
+                <p class="section-desc">Answer questions submitted by your students</p>
+                <div id="tchDoubtsList"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ═══════════════ MODALS ═══════════════ -->
+    <!-- Join Class Modal -->
+    <div class="modal-overlay" id="joinClassModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal glass-card">
+            <div class="modal-header"><h3><i data-lucide="log-in"></i> Join a Class</h3><button class="btn-close" onclick="closeModal('joinClassModal')">✕</button></div>
+            <div class="modal-body">
+                <p class="modal-desc">Enter the class join code provided by your teacher</p>
+                <div class="input-group left-icon-group"><i class="icon-left" data-lucide="hash"></i><input type="text" id="joinCodeInput" placeholder="Enter 6-character code" maxlength="6" style="text-transform:uppercase"></div>
+                <div class="auth-error" id="joinError"></div>
+                <button class="btn-primary full-width" onclick="joinClass()"><i data-lucide="check"></i> Join Class</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Class Modal -->
+    <div class="modal-overlay" id="createClassModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal glass-card">
+            <div class="modal-header"><h3><i data-lucide="plus-circle"></i> Create a Class</h3><button class="btn-close" onclick="closeModal('createClassModal')">✕</button></div>
+            <div class="modal-body">
+                <div class="input-group left-icon-group"><i class="icon-left" data-lucide="book"></i><input type="text" id="classNameInput" placeholder="Class Name (e.g., Mathematics)"></div>
+                <div class="input-group left-icon-group"><i class="icon-left" data-lucide="tag"></i><input type="text" id="classSubjectInput" placeholder="Subject"></div>
+                <div class="input-group left-icon-group"><i class="icon-left" data-lucide="list"></i><input type="text" id="classTopicsInput" placeholder="Topics (comma-separated, e.g., Algebra, Geometry)"></div>
+                <label class="color-label">Class Color</label>
+                <div class="color-picker-row">
+                    <span class="color-dot selected" data-color="#6C63FF" style="background:#6C63FF" onclick="selectColor(this)"></span>
+                    <span class="color-dot" data-color="#00D2FF" style="background:#00D2FF" onclick="selectColor(this)"></span>
+                    <span class="color-dot" data-color="#00C853" style="background:#00C853" onclick="selectColor(this)"></span>
+                    <span class="color-dot" data-color="#FF6B6B" style="background:#FF6B6B" onclick="selectColor(this)"></span>
+                    <span class="color-dot" data-color="#FFB300" style="background:#FFB300" onclick="selectColor(this)"></span>
+                    <span class="color-dot" data-color="#E040FB" style="background:#E040FB" onclick="selectColor(this)"></span>
+                </div>
+                <div class="auth-error" id="createClassError"></div>
+                <button class="btn-primary full-width" onclick="createClass()"><i data-lucide="check"></i> Create Class</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Quiz Modal -->
+    <div class="modal-overlay" id="createQuizModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal modal-lg glass-card">
+            <div class="modal-header"><h3><i data-lucide="file-question"></i> Create a Quiz</h3><button class="btn-close" onclick="closeModal('createQuizModal')">✕</button></div>
+            <div class="modal-body">
+                <div class="input-group left-icon-group"><i class="icon-left" data-lucide="type"></i><input type="text" id="quizTitleInput" placeholder="Quiz Title"></div>
+                <div class="input-group left-icon-group"><i class="icon-left" data-lucide="clock"></i><input type="number" id="quizTimeLimitInput" placeholder="Time Limit (seconds)" value="300" min="60"></div>
+                <div class="ai-gen-section">
+                    <h5><i data-lucide="sparkles"></i> AI Quiz Generator (Gemini)</h5>
+                    <div class="ai-gen-row">
+                        <input type="text" id="aiQuizTopicInput" placeholder="Enter topic (e.g., Quadratic Equations)">
+                        <input type="number" id="aiQuizCountInput" placeholder="# Qs" value="5" min="1" max="15" style="max-width:70px">
+                        <button class="btn-ai-gen" onclick="generateAIQuiz()"><i data-lucide="wand-2"></i> Generate</button>
+                    </div>
+                    <div class="ai-gen-status" id="aiGenStatus"><div class="mini-spinner"></div> Generating questions with Gemini AI...</div>
+                </div>
+                <h4 class="quiz-builder-label">Questions</h4>
+                <div id="quizQuestionsBuilder"></div>
+                <button class="btn-secondary full-width" onclick="addQuestionField()" style="margin-top:12px"><i data-lucide="plus"></i> Add Question</button>
+                <div class="auth-error" id="createQuizError" style="margin-top:12px"></div>
+                <button class="btn-primary full-width" onclick="createQuiz()" style="margin-top:12px"><i data-lucide="check"></i> Create Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
     <script src="script.js"></script>
 </body>
-
 </html>
